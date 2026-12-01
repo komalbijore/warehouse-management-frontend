@@ -48,7 +48,7 @@ function Warehouse() {
       } finally {
         if (!cancelled) {
           setLoading(false);
-          timeoutId = setTimeout(pollLocations, 15000);
+          timeoutId = setTimeout(pollLocations, 5000);
         }
       }
     };

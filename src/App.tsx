@@ -10,6 +10,7 @@ import Warehouse from './pages/Warehouse'
 import PalletManagement from './pages/PalletManagement'
 import ShuttleStatus from './pages/ShuttleStatus'
 import UserManagement from './pages/UserManagement'
+import NotFound from "./pages/NotFound";
 
 function App() {
   return (
@@ -65,7 +66,7 @@ function App() {
             }
           />
 
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

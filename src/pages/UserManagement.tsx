@@ -36,12 +36,23 @@ interface User {
 }
 
 const userSchema = z.object({
-  username: z.string().min(3, "Username must contain at least 3 characters."),
-  email: z.string().email("Enter a valid email address."),
+  username: z
+    .string()
+    .trim()
+    .min(3, "Username must contain at least 3 characters.")
+    .max(150, "Username cannot exceed 150 characters."),
+
+  email: z
+    .string()
+    .trim()
+    .email("Enter a valid email address.")
+    .max(254, "Email cannot exceed 254 characters."),
+
   password: z
     .string()
     .min(12, "Password must contain at least 12 characters.")
     .max(128, "Password cannot exceed 128 characters."),
+
   role: z.enum(["Auditor", "Technician"]),
 });
 
@@ -110,6 +121,7 @@ function UserManagement() {
     if (saving) return;
 
     setIsModalOpen(false);
+    setShowPassword(false);
     reset();
   };
 
@@ -126,6 +138,7 @@ function UserManagement() {
 
       setSuccess("User created successfully.");
       setIsModalOpen(false);
+      setShowPassword(false);
       reset();
 
       await fetchUsers();
@@ -214,8 +227,6 @@ function UserManagement() {
   const visibleUsers = users.filter((user) => user.id !== currentUser?.id);
 
   const addUserRole = watch("role");
-
-
 
   return (
     <MainLayout>
@@ -372,15 +383,20 @@ function UserManagement() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit(handleAddUser)} className="space-y-4">
+            <form
+              onSubmit={handleSubmit(handleAddUser)}
+              noValidate
+              className="space-y-4"
+            >
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700">
-                  Username
+                  Username <span className="text-red-500">*</span>
                 </label>
 
                 <input
                   {...register("username")}
                   placeholder="Enter username"
+                  maxLength={150}
                   className={`w-full rounded-lg border px-3 py-2.5 text-sm outline-none ${
                     errors.username
                       ? "border-red-500 focus:border-red-500"
@@ -397,7 +413,7 @@ function UserManagement() {
 
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700">
-                  Email
+                  Email <span className="text-red-500">*</span>
                 </label>
 
                 <input
@@ -409,6 +425,7 @@ function UserManagement() {
                       ? "border-red-500 focus:border-red-500"
                       : "border-slate-300 focus:border-blue-500"
                   }`}
+                  maxLength={254}
                 />
 
                 {errors.email && (
@@ -420,7 +437,7 @@ function UserManagement() {
 
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700">
-                  Password
+                  Password <span className="text-red-500">*</span>
                 </label>
 
                 <div className="relative">
@@ -433,6 +450,7 @@ function UserManagement() {
                         ? "border-red-500 focus:border-red-500"
                         : "border-slate-300 focus:border-blue-500"
                     }`}
+                    maxLength={128}
                   />
 
                   <button
@@ -453,7 +471,7 @@ function UserManagement() {
 
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700">
-                  Role
+                  Role <span className="text-red-500">*</span>
                 </label>
 
                 <Listbox

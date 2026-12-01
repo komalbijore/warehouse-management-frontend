@@ -1,28 +1,59 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff, LockKeyhole, User } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
+
+// Login validation schema
+const loginSchema = z.object({
+  username: z
+    .string()
+    .trim()
+    .min(1, "Username is required")
+    .max(150, "Username cannot exceed 150 characters"),
+
+  password: z
+    .string()
+    .min(1, "Password is required")
+    .max(128, "Password cannot exceed 128 characters"),
+});
+
+type LoginFormData = z.infer<typeof loginSchema>;
 
 function Login() {
   const navigate = useNavigate();
   const { refreshUser } = useAuth();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      username: "",
+      password: "",
+    },
+  });
+
+  const handleLogin = async (data: LoginFormData) => {
     setError("");
     setLoading(true);
 
     try {
       const response = await api.post("/auth/login/", {
-        username,
-        password,
+        username: data.username,
+        password: data.password,
       });
+
       localStorage.setItem("accessToken", response.data.access);
       localStorage.setItem("refreshToken", response.data.refresh);
 
@@ -59,45 +90,64 @@ function Login() {
         </div>
 
         {/* Login Form */}
-        <form onSubmit={handleLogin} className="space-y-5">
+        <form
+          onSubmit={handleSubmit(handleLogin)}
+          className="space-y-5"
+          noValidate
+        >
           {/* Username */}
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-700">
-              Username
+              Username <span className="text-red-500">*</span>
             </label>
-
-            <div className="flex items-center gap-3 rounded-lg border border-slate-300 px-3 focus-within:border-blue-500">
+            <div
+              className={`flex items-center gap-3 rounded-lg border px-3 ${
+                errors.username
+                  ? "border-red-500"
+                  : "border-slate-300 focus-within:border-blue-500"
+              }`}
+            >
               <User size={18} className="text-slate-400" />
 
               <input
                 type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                {...register("username")}
                 placeholder="Enter username"
                 className="w-full py-3 outline-none"
                 autoComplete="username"
-                required
+                maxLength={150}
               />
             </div>
+
+            {errors.username && (
+              <p className="mt-1 text-xs text-red-500">
+                {errors.username.message}
+              </p>
+            )}
           </div>
 
           {/* Password */}
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-700">
-              Password
+              Password <span className="text-red-500">*</span>
             </label>
 
-            <div className="flex items-center gap-3 rounded-lg border border-slate-300 px-3 focus-within:border-blue-500">
+            <div
+              className={`flex items-center gap-3 rounded-lg border px-3 ${
+                errors.password
+                  ? "border-red-500"
+                  : "border-slate-300 focus-within:border-blue-500"
+              }`}
+            >
               <LockKeyhole size={18} className="text-slate-400" />
 
               <input
                 type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                {...register("password")}
                 placeholder="Enter password"
                 className="w-full py-3 outline-none"
                 autoComplete="current-password"
-                required
+                maxLength={128}
               />
 
               <button
@@ -109,9 +159,15 @@ function Login() {
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
             </div>
+
+            {errors.password && (
+              <p className="mt-1 text-xs text-red-500">
+                {errors.password.message}
+              </p>
+            )}
           </div>
 
-          {/* Error Message */}
+          {/* API Error Message */}
           {error && (
             <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
               {error}

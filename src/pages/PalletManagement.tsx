@@ -19,18 +19,40 @@ interface Pallet {
   created_at: string;
 }
 
+
 const palletSchema = z.object({
-  pallet_number: z.string().trim().min(1, "Pallet Number is required"),
-  barcode: z.string().trim().min(1, "Barcode is required"),
-  product_name: z.string().trim().min(1, "Product Name is required"),
+  pallet_number: z
+    .string()
+    .trim()
+    .min(1, "Pallet Number is required")
+    .max(50, "Pallet Number cannot exceed 50 characters"),
+
+  barcode: z
+    .string()
+    .trim()
+    .min(1, "Barcode is required")
+    .max(100, "Barcode cannot exceed 100 characters"),
+
+  product_name: z
+    .string()
+    .trim()
+    .min(1, "Product Name is required")
+    .max(150, "Product Name cannot exceed 150 characters"),
+
   quantity: z
     .string()
     .min(1, "Quantity is required")
     .refine(
-      (value) => Number.isInteger(Number(value)) && Number(value) > 0,
-      "Quantity must be a positive whole number",
+      (value) =>
+        Number.isInteger(Number(value)) &&
+        Number(value) >= 1 &&
+        Number(value) <= 100000,
+      "Quantity must be between 1 and 100000",
     ),
-  destination_location: z.string().min(1, "Storage Location is required"),
+
+  destination_location: z
+    .string()
+    .min(1, "Storage Location is required"),
 });
 
 type PalletFormData = z.infer<typeof palletSchema>;
@@ -305,6 +327,7 @@ function PalletManagement() {
                       : "border-slate-300 focus:border-blue-500"
                   }`}
                   placeholder="Enter pallet number"
+                  maxLength={50}
                 />
                 {errors.pallet_number && (
                   <p className="mt-1 text-xs text-red-500">
