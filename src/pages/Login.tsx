@@ -97,7 +97,7 @@ function Login() {
         >
           {/* Username */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
+            <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="username">
               Username <span className="text-red-500">*</span>
             </label>
             <div
@@ -116,6 +116,7 @@ function Login() {
                 className="w-full py-3 outline-none"
                 autoComplete="username"
                 maxLength={150}
+                id="username"
               />
             </div>
 
@@ -128,7 +129,7 @@ function Login() {
 
           {/* Password */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
+            <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="password">
               Password <span className="text-red-500">*</span>
             </label>
 
@@ -148,6 +149,7 @@ function Login() {
                 className="w-full py-3 outline-none"
                 autoComplete="current-password"
                 maxLength={128}
+                id="password"
               />
 
               <button

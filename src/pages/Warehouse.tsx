@@ -219,7 +219,7 @@ function Warehouse() {
       </Dialog>
 
       <p className="mt-4 text-xs text-slate-400">
-        Warehouse data refreshes automatically every 15 seconds.{" "}
+        Warehouse data refreshes automatically every 5 seconds.{" "}
       </p>
     </MainLayout>
   );
